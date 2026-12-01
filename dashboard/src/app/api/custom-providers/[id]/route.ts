@@ -43,7 +43,9 @@ const UpdateCustomProviderSchema = z.object({
     alias: z.string().min(1)
   })).min(1, "At least one model mapping is required").optional(),
   excludedModels: z.array(z.string()).optional(),
-  isShared: z.boolean().optional()
+  isShared: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  autoDiscoverModels: z.boolean().optional()
 });
 
 interface ManagementApiKeyEntry {
@@ -174,6 +176,8 @@ export async function PATCH(
           proxyUrl: validated.proxyUrl,
           groupId: validated.groupId,
           ...(validated.isShared !== undefined ? { isShared: validated.isShared } : {}),
+          ...(validated.isActive !== undefined ? { isActive: validated.isActive } : {}),
+          ...(validated.autoDiscoverModels !== undefined ? { autoDiscoverModels: validated.autoDiscoverModels } : {}),
           headers: validated.headers ? (validated.headers as Record<string, string>) : undefined,
           models: validated.models ? {
             create: validated.models.map(m => ({
@@ -264,7 +268,8 @@ export async function PATCH(
         proxyUrl: provider.proxyUrl,
         headers: provider.headers as Record<string, string> | null,
         models: provider.models,
-        excludedModels: provider.excludedModels
+        excludedModels: provider.excludedModels,
+        isActive: provider.isActive,
       }, "update", prefetchedConfig);
 
       syncStatus = syncResult.syncStatus;

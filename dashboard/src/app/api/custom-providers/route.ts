@@ -62,6 +62,8 @@ export async function GET() {
           excludedModels: p.excludedModels,
           hasEncryptedKey: p.apiKeyEncrypted !== null,
           isShared: p.isShared,
+          isActive: p.isActive,
+          autoDiscoverModels: p.autoDiscoverModels,
           isOwn,
           ownerId: p.user.id,
           ownerUsername: p.user.username,
@@ -152,6 +154,7 @@ export async function POST(request: NextRequest) {
         proxyUrl: validated.proxyUrl,
         headers: validated.headers ? (validated.headers as Record<string, string>) : {},
         isShared: validated.isShared === true,
+        autoDiscoverModels: validated.autoDiscoverModels === true,
         models: {
           create: validated.models.map(m => ({
             upstreamName: m.upstreamName,
